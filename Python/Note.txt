@@ -1,0 +1,30 @@
+- file "Get_Data_for_EEGNet_newscale.py" và "Get_Data_for_EEGNet_raw.py"
+  ==> Lấy dữ liệu từ dataset ra 2 file ".npz"
+  ==> Các file ".npz" này được đưa vào model để train và test; đồng thời cũng để trích ra file .txt và .mem 
+
+- file "Extract_Input.py":
+    + Đọc file ".npz" rồi chuyển thành file .txt và .mem cho testbench
+
+- file "Train_Mode_EEGNet.py":
+    + Train và chọn model
+    + Set giá trị SEED và model muốn chạy (SEED sẽ tự tăng dần)
+    + Lưu model cho acc tốt nhất và weight của nó ra file .txt
+    + Lưu ý: thứ tự weight mà nó in ra là đã đảo tap, ví dụ:
+        w3 - w2 - w1 - w0 - w7 - w6 - w5 - w4 - w11 - w10 - w9 - w8 - ...
+        Do đó, file "Convert_Weight_to_FixedPoint16bit.py" chỉ đổi từ float sang Q8.8
+
+- Sau khi trích xuất weight ra dạng float, chạy file "Convert_Weight_to_FixedPoint16bit.py" để lấy file .mem
+
+- Dữ liệu dạng raw: test_data_raw.npz, train_data_raw.npz 
+    + Đơn vị là Volt
+    + Giá trị khoảng: 10^-6 đến 10^-4
+    + Quy đổi ra Q8.8 thì toàn là số 0
+    => Ít cũng cần 14, 15 bit thập phân
+    => Dùng giá trị này cho acc trung bình tốt nhất
+
+- Dữ liệu chuẩn hóa: test_data_newscale.npz, train_data_scale.npz 
+    + Lấy dữ liệu gốc (raw) nhân với 1 hệ số k sao cho phù hợp với số bit thập phân định dùng 
+    + Ở file "Get_Data_for_EEGNet_newscale" dùng: k = 1.25 x 10^5
+    (Nếu muốn chuyển sang đơn vị uVolt thì chỉnh k = 1e6)
+
+- 
